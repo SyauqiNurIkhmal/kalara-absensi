@@ -1,0 +1,111 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/src/lib/supabase/client'
+import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
+
+export default function LoginPage() {
+  const router = useRouter()
+  const supabase = createClient()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!active || !user) return
+      const { data: profile } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle()
+      if (profile?.is_active) redirectByRole(profile.role)
+    })
+    return () => { active = false }
+  }, [])
+
+  function redirectByRole(role: string) {
+    const destination = role === 'manager' || role === 'admin'
+      ? '/admin/dashboard'
+      : role === 'kiosk'
+        ? '/kiosk'
+        : '/staff'
+    router.replace(destination)
+    router.refresh()
+  }
+
+  async function submitLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setLoading(true)
+    setError('')
+
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+    if (signInError || !data.user) {
+      setError(signInError?.message.includes('Invalid login credentials')
+        ? 'Email atau password yang Anda masukkan salah.'
+        : 'Tidak dapat masuk. Periksa email dan password Anda.')
+      setLoading(false)
+      return
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role, is_active')
+      .eq('id', data.user.id)
+      .maybeSingle()
+
+    if (profileError || !profile) {
+      setError('Profil pengguna tidak ditemukan. Silakan hubungi admin.')
+      await supabase.auth.signOut()
+      setLoading(false)
+      return
+    }
+
+    if (!profile.is_active) {
+      setError('Akun Anda belum aktif. Silakan hubungi manajer.')
+      await supabase.auth.signOut()
+      setLoading(false)
+      return
+    }
+
+    redirectByRole(profile.role)
+  }
+
+  return (
+    <main className="min-h-screen bg-[#F8FAFC] px-5 py-8 flex items-center justify-center">
+      <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 sm:p-10">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-[#059669] text-white">
+            <LockKeyhole size={28} />
+          </div>
+          <h1 className="text-2xl font-bold text-[#0F172A]">Kalara Padel Club</h1>
+          <p className="mt-2 text-sm text-slate-500">Akses sistem absensi</p>
+        </div>
+
+        <form onSubmit={submitLogin} className="space-y-5">
+          {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+          <label className="block text-sm font-semibold text-[#0F172A]">
+            Email
+            <div className="mt-2 flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-emerald-100">
+              <Mail size={18} className="text-slate-400" />
+              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="nama@email.com" />
+            </div>
+          </label>
+          <label className="block text-sm font-semibold text-[#0F172A]">
+            Password
+            <div className="mt-2 flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-emerald-100">
+              <LockKeyhole size={18} className="text-slate-400" />
+              <input type={showPassword ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="Masukkan password" />
+              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="text-slate-400">
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
+            </div>
+          </label>
+          <button type="submit" disabled={loading} className="h-12 w-full rounded-xl bg-[#059669] font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+            {loading ? 'Sedang masuk...' : 'Masuk'}
+          </button>
+        </form>
+      </section>
+    </main>
+  )
+}
