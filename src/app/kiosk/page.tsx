@@ -15,6 +15,12 @@ export default function KioskPage() {
   const [now, setNow] = useState<Date | null>(null)
   const [qr, setQr] = useState<QrPayload>({ token: 'Memuat...', remainingSeconds: 15, intervalSeconds: 15 })
   const [online, setOnline] = useState(true)
+  const [origin, setOrigin] = useState('')
+
+  useEffect(() => {
+    const originFrame = window.requestAnimationFrame(() => setOrigin(window.location.origin))
+    return () => window.cancelAnimationFrame(originFrame)
+  }, [])
 
   useEffect(() => {
     setNow(new Date())
@@ -66,7 +72,6 @@ export default function KioskPage() {
         timeZone: 'Asia/Makassar', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
       }).format(now)
     : 'Memuat tanggal...'
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const progress = Math.max(0, Math.min(100, (qr.remainingSeconds / qr.intervalSeconds) * 100))
 
   return (
@@ -94,11 +99,11 @@ export default function KioskPage() {
 
           <div className="mx-auto rounded-xl border border-white/10 bg-white p-5 md:w-[420px] md:p-7">
             <QRCodeSVG value={qr.token} size={330} level="H" marginSize={1} className="mx-auto h-auto max-h-[42vh] w-full max-w-[330px]" />
+            <p className="mt-3 break-all font-mono text-2xl font-black tracking-[0.12em] text-[#0F172A] tabular-nums select-all">{qr.token}</p>
+            <p className="mt-1 text-xs tabular-nums text-slate-500">Kode diperbarui dalam {qr.remainingSeconds} detik</p>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
               <div className="h-full rounded-full bg-[#059669] transition-all duration-1000" style={{ width: `${progress}%` }} />
             </div>
-            <p className="mt-3 text-2xl font-black tracking-[0.18em] text-[#0F172A]">{qr.token}</p>
-            <p className="mt-1 text-xs tabular-nums text-slate-500">Kode diperbarui dalam {qr.remainingSeconds} detik</p>
           </div>
         </div>
       </section>

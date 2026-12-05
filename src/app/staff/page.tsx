@@ -1,9 +1,21 @@
 import { createClient } from '@/src/lib/supabase/server'
-import LogoutButton from '@/src/components/logout-button'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
+import StaffAttendance from '@/src/components/staff-attendance'
 
 export const instant = false
+
+function getWitaDate(date: Date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Makassar',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date)
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? ''
+
+  return `${value('year')}-${value('month')}-${value('day')}`
+}
 
 export default async function StaffPage() {
   await connection()
@@ -12,24 +24,57 @@ export default async function StaffPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .select('full_name')
+    .select('full_name, role, division, is_active, default_shift_id, bound_device_id')
     .eq('id', user.id)
     .maybeSingle()
 
+  if (profileError) throw new Error(`Profil karyawan gagal dimuat: ${profileError.message}`)
+  if (!profile || profile.role !== 'staff' || profile.is_active !== true) redirect('/login')
+
+  const shiftQuery = profile.default_shift_id
+    ? supabase
+        .from('shifts')
+        .select('id, name, start_time, end_time')
+        .eq('id', profile.default_shift_id)
+        .maybeSingle()
+    : Promise.resolve({ data: null, error: null })
+  const today = getWitaDate(new Date())
+  const monthStart = `${today.slice(0, 7)}-01`
+
+  const [shiftResult, todayResult, historyResult] = await Promise.all([
+    shiftQuery,
+    supabase
+      .from('attendances')
+      .select('id, attendance_date, check_in_at, check_out_at, status, late_minutes, check_in_distance_m')
+      .eq('user_id', user.id)
+      .eq('attendance_date', today)
+      .maybeSingle(),
+    supabase
+      .from('attendances')
+      .select('id, attendance_date, check_in_at, check_out_at, status, late_minutes, check_in_distance_m')
+      .eq('user_id', user.id)
+      .gte('attendance_date', monthStart)
+      .lte('attendance_date', today)
+      .order('attendance_date', { ascending: false }),
+  ])
+
+  if (shiftResult.error) throw new Error(`Shift karyawan gagal dimuat: ${shiftResult.error.message}`)
+  if (todayResult.error) throw new Error(`Absensi hari ini gagal dimuat: ${todayResult.error.message}`)
+  if (historyResult.error) throw new Error(`Riwayat absensi gagal dimuat: ${historyResult.error.message}`)
+
   return (
-    <main className="min-h-screen bg-[#F8FAFC] p-5 md:p-10">
-      <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-7 shadow-sm md:p-10">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold text-[#059669]">Area Staff</p>
-            <h1 className="mt-2 text-3xl font-bold text-[#0F172A]">Halo, {profile?.full_name || 'Pengguna'}!</h1>
-            <p className="mt-3 text-slate-600">Halaman absensi staff akan tersedia pada fase berikutnya.</p>
-          </div>
-          <LogoutButton compact />
-        </div>
-      </div>
-    </main>
+    <StaffAttendance
+      today={today}
+      profile={{
+        fullName: profile.full_name ?? 'Karyawan',
+        division: profile.division,
+        boundDeviceId: profile.bound_device_id,
+      }}
+      shift={shiftResult.data}
+      todayAttendance={todayResult.data}
+      history={historyResult.data ?? []}
+    />
   )
 }
