@@ -85,6 +85,23 @@ export async function POST(request: Request) {
     return jsonResponse({ error: 'Akun ini tidak memiliki akses absensi karyawan.' }, 403)
   }
   if (profile.bound_device_id === null) {
+    const { data: boundDeviceProfile, error: boundDeviceError } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('bound_device_id', body.deviceId)
+      .neq('id', user.id)
+      .maybeSingle()
+
+    if (boundDeviceError) {
+      console.error('Gagal memeriksa pendaftaran perangkat absensi:', boundDeviceError)
+      return jsonResponse({ error: 'Status perangkat tidak dapat diverifikasi.' }, 500)
+    }
+    if (boundDeviceProfile) {
+      return jsonResponse({
+        error: 'Perangkat HP ini sudah terdaftar untuk akun staf lain. Tidak dapat digunakan bergantian.',
+      }, 403)
+    }
+
     const { data: boundProfile, error: bindError } = await supabase
       .from('profiles')
       .update({ bound_device_id: body.deviceId })
