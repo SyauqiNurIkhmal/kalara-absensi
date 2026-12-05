@@ -12,9 +12,9 @@
 
 ## Anti-AI Slop Design System
 
-- Palette: Emerald `#059669` (primary action only), Slate `#0F172A` (text/dark), `#F8FAFC` (canvas), `#FFFFFF` (cards with `border-slate-200`).
+- Palette: Obsidian Black `#111315` (text and primary actions), Warm Ivory `#FAF9F6` (canvas), Deep Court Green `#1B4332` (active/positive status accents), and white cards with `stone-200` borders.
 - Typography: Tabular numbers (`tabular-nums`) for all clocks, timers, distances, and attendance times. Clear hierarchy without oversized hero text.
-- Layout & Surfaces: Crisp flat borders (`border border-slate-200`, `rounded-xl`) over heavy drop shadows. High-density, scannable utility layout—no decorative blobs, gradients, glassmorphism, or marketing fluff.
+- Layout & Surfaces: Crisp flat borders (`border border-stone-200`, `rounded-xl`) over heavy drop shadows. High-density, scannable utility layout—no decorative blobs, gradients, glassmorphism, or marketing fluff.
 - UX Copy: Bahasa Indonesia natural & ringkas. No generic AI filler ("Selamat datang di sistem..."), no emoji clutter.
 - Device Targets: `/staff` strict mobile-first (`max-w-md mx-auto`, large thumb-friendly tap targets `min-h-12`); `/kiosk` high-contrast full-viewport display.
 

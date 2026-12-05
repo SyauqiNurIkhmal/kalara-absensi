@@ -74,36 +74,36 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] px-5 py-8 flex items-center justify-center">
-      <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 sm:p-10">
+    <main className="min-h-screen bg-[#FAF9F6] px-5 py-8 flex items-center justify-center">
+      <section className="w-full max-w-md rounded-xl border border-stone-200 border-t-2 border-t-[#111315] bg-white p-7 sm:p-10">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-[#059669] text-white">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl bg-[#111315] text-white">
             <LockKeyhole size={28} />
           </div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Kalara Padel Club</h1>
-          <p className="mt-2 text-sm text-slate-500">Akses sistem absensi</p>
+          <h1 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#111315]">Kalara Padel Club</h1>
+          <p className="mt-2 text-sm text-stone-500">Akses sistem absensi</p>
         </div>
 
         <form onSubmit={submitLogin} className="space-y-5">
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-          <label className="block text-sm font-semibold text-[#0F172A]">
+          <label className="block text-sm font-semibold text-[#111315]">
             Username
-            <div className="mt-2 flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-emerald-100">
-              <UserRound size={18} className="text-slate-400" />
+            <div className="mt-2 flex items-center rounded-xl border border-stone-200 bg-white px-3 focus-within:border-[#111315] focus-within:ring-2 focus-within:ring-stone-200">
+              <UserRound size={18} className="text-stone-400" />
               <input type="text" required autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="Masukkan username" />
             </div>
           </label>
-          <label className="block text-sm font-semibold text-[#0F172A]">
+          <label className="block text-sm font-semibold text-[#111315]">
             Password
-            <div className="mt-2 flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-emerald-100">
-              <LockKeyhole size={18} className="text-slate-400" />
+            <div className="mt-2 flex items-center rounded-xl border border-stone-200 bg-white px-3 focus-within:border-[#111315] focus-within:ring-2 focus-within:ring-stone-200">
+              <LockKeyhole size={18} className="text-stone-400" />
               <input type={showPassword ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="Masukkan password" />
-              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="text-slate-400">
+              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="text-stone-400">
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </div>
           </label>
-          <button type="submit" disabled={loading} className="h-12 w-full rounded-xl bg-[#059669] font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="submit" disabled={loading} className="min-h-12 w-full rounded-xl bg-[#111315] font-bold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60">
             {loading ? 'Sedang masuk...' : 'Masuk'}
           </button>
         </form>

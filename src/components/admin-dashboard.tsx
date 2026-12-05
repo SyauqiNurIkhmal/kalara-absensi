@@ -74,10 +74,10 @@ type Props = {
 
 type Tab = 'attendance' | 'employees' | 'settings'
 
-const inputClass = 'mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-[#0F172A] outline-none focus:border-[#059669] focus:ring-2 focus:ring-emerald-100'
-const labelClass = 'block text-sm font-medium text-slate-700'
-const primaryButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60'
-const secondaryButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60'
+const inputClass = 'mt-1 h-11 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm text-[#111315] outline-none focus:border-[#111315] focus:ring-2 focus:ring-stone-200'
+const labelClass = 'block text-sm font-medium text-stone-700'
+const primaryButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#111315] px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60'
+const secondaryButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-[#FAF9F6] disabled:cursor-not-allowed disabled:opacity-60'
 
 function displayTime(value: string | null) {
   if (!value) return '—'
@@ -108,10 +108,10 @@ function statusLabel(status: AttendanceStatus | null) {
 }
 
 function statusClass(status: AttendanceStatus | null) {
-  if (status === 'on_time') return 'border-emerald-200 bg-emerald-50 text-emerald-800'
-  if (status === 'late') return 'border-amber-200 bg-amber-50 text-amber-800'
-  if (status === 'excused') return 'border-sky-200 bg-sky-50 text-sky-800'
-  return 'border-slate-200 bg-slate-100 text-slate-700'
+  if (status === 'on_time') return 'border-emerald-900/20 bg-emerald-950/10 text-emerald-900'
+  if (status === 'late') return 'border-amber-200 bg-amber-50 text-amber-900'
+  if (status === 'excused') return 'border-stone-200 bg-stone-100 text-stone-700'
+  return 'border-stone-200 bg-stone-100 text-stone-700'
 }
 
 async function responseError(response: Response) {
@@ -525,13 +525,13 @@ export default function AdminDashboard({
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <header className="border-b border-slate-200 bg-white">
+    <main className="min-h-screen bg-[#FAF9F6] text-[#111315]">
+      <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div>
-            <p className="text-sm font-semibold text-[#059669]">Kalara Padel Club</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#111315]">Kalara Padel Club</p>
             <h1 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Dashboard Manajer — Kalara Padel Club</h1>
-            <p className="mt-1 text-sm text-slate-600">Akun aktif: {userName}</p>
+            <p className="mt-1 text-sm text-stone-600">Akun aktif: {userName}</p>
           </div>
           <LogoutButton compact />
         </div>
@@ -546,13 +546,13 @@ export default function AdminDashboard({
         </section>
 
         {message && (
-          <div role="status" className={`rounded-lg border px-4 py-3 text-sm ${messageError ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
+          <div role="status" className={`rounded-lg border px-4 py-3 text-sm ${messageError ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-900/20 bg-emerald-950/10 text-emerald-900'}`}>
             {message}
           </div>
         )}
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="flex flex-wrap gap-1 border-b border-slate-200 p-2" role="tablist" aria-label="Bagian dashboard">
+        <section className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <div className="flex flex-wrap gap-1 border-b border-stone-200 p-2" role="tablist" aria-label="Bagian dashboard">
             <TabButton active={activeTab === 'attendance'} onClick={() => setActiveTab('attendance')} icon={<CalendarDays size={17} />}>Log Kehadiran</TabButton>
             <TabButton active={activeTab === 'employees'} onClick={() => setActiveTab('employees')} icon={<Users size={17} />}>Karyawan & Perangkat</TabButton>
             <TabButton active={activeTab === 'settings'} onClick={() => setActiveTab('settings')} icon={<Settings size={17} />}>Lokasi & Shift Klub</TabButton>
@@ -563,7 +563,7 @@ export default function AdminDashboard({
               <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
                 <div>
                   <h2 className="text-lg font-bold">Log Kehadiran</h2>
-                  <p className="mt-1 text-sm text-slate-500">Tanggal laporan dan waktu dicatat dalam WITA.</p>
+                  <p className="mt-1 text-sm text-stone-500">Tanggal laporan dan waktu dicatat dalam WITA.</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 xl:flex xl:items-end">
                   <label className={labelClass}>
@@ -573,7 +573,7 @@ export default function AdminDashboard({
                   <label className={labelClass}>
                     Cari nama
                     <span className="relative mt-1 block">
-                      <Search size={16} className="absolute left-3 top-3.5 text-slate-400" />
+                      <Search size={16} className="absolute left-3 top-3.5 text-stone-400" />
                       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nama staf" className={`${inputClass} mt-0 pl-9`} />
                     </span>
                   </label>
@@ -586,13 +586,13 @@ export default function AdminDashboard({
                         <option value="late">Terlambat</option>
                         <option value="absent">Belum Hadir</option>
                       </select>
-                      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-3.5 text-slate-400" />
+                      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-3.5 text-stone-400" />
                     </span>
                   </label>
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="mt-5 flex flex-col gap-3 rounded-lg border border-stone-200 bg-[#FAF9F6] p-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                   <label className={labelClass}>
                     Periode export
@@ -613,18 +613,18 @@ export default function AdminDashboard({
                 </button>
               </div>
 
-              <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+              <div className="mt-4 overflow-x-auto rounded-lg border border-stone-200">
                 <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  <thead className="bg-[#FAF9F6] text-xs font-semibold uppercase tracking-wide text-stone-600">
                     <tr>
                       <th className="px-4 py-3">Nama</th><th className="px-4 py-3">Divisi</th><th className="px-4 py-3">Shift</th>
                       <th className="px-4 py-3">Jam Masuk</th><th className="px-4 py-3">Jam Pulang</th><th className="px-4 py-3">Jarak GPS</th>
                       <th className="px-4 py-3">Status</th><th className="px-4 py-3">Catatan</th><th className="px-4 py-3">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-stone-200">
                     {loadingDate ? (
-                      <tr><td colSpan={9} className="px-4 py-10 text-center text-slate-500">Memuat laporan...</td></tr>
+                      <tr><td colSpan={9} className="px-4 py-10 text-center text-stone-500">Memuat laporan...</td></tr>
                     ) : filteredStaff.map((person) => {
                       const record = attendanceByUser.get(person.id)
                       const shift = shifts.find((item) => item.id === (record?.shift_id ?? person.default_shift_id))
@@ -634,12 +634,12 @@ export default function AdminDashboard({
                       return (
                         <tr key={person.id} className="align-top">
                           <td className="px-4 py-3 font-semibold">{person.full_name ?? 'Tanpa nama'}</td>
-                          <td className="px-4 py-3 text-slate-600">{person.division || '—'}</td>
-                          <td className="px-4 py-3 text-slate-600">
+                          <td className="px-4 py-3 text-stone-600">{person.division || '—'}</td>
+                          <td className="px-4 py-3 text-stone-600">
                             <span className="flex flex-wrap items-center gap-1.5">
                               <span>{shift?.name ?? 'Belum diatur'}</span>
                               {shiftChanged && (
-                                <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
                                   Ganti Shift
                                 </span>
                               )}
@@ -657,9 +657,9 @@ export default function AdminDashboard({
                               {record?.is_manual_entry && <span className="rounded bg-white px-1.5 py-0.5 text-xs font-semibold">Manual</span>}
                             </span>
                           </td>
-                          <td className="max-w-56 whitespace-normal px-4 py-3 text-slate-600">{record?.notes || '—'}</td>
+                          <td className="max-w-56 whitespace-normal px-4 py-3 text-stone-600">{record?.notes || '—'}</td>
                           <td className="px-4 py-3">
-                            <button type="button" onClick={() => openManualForm(person)} className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                            <button type="button" onClick={() => openManualForm(person)} className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-stone-200 px-3 text-xs font-semibold text-stone-700 hover:bg-[#FAF9F6]">
                               <Pencil size={14} /> Absen / Koreksi Manual
                             </button>
                           </td>
@@ -667,7 +667,7 @@ export default function AdminDashboard({
                       )
                     })}
                     {!loadingDate && filteredStaff.length === 0 && (
-                      <tr><td colSpan={9} className="px-4 py-10 text-center text-slate-500">Tidak ada staf yang cocok dengan filter.</td></tr>
+                      <tr><td colSpan={9} className="px-4 py-10 text-center text-stone-500">Tidak ada staf yang cocok dengan filter.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -680,7 +680,7 @@ export default function AdminDashboard({
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2 className="text-lg font-bold">Manajemen Karyawan & Device Binding</h2>
-                  <p className="mt-1 text-sm text-slate-500">Atur divisi, shift kerja, status akun, dan perangkat absensi.</p>
+                  <p className="mt-1 text-sm text-stone-500">Atur divisi, shift kerja, status akun, dan perangkat absensi.</p>
                 </div>
                 <button type="button" onClick={() => {
                   setDialogError('')
@@ -691,11 +691,11 @@ export default function AdminDashboard({
               </div>
               <div className="space-y-3">
                 {staff.map((person) => (
-                  <article key={person.id} className="rounded-lg border border-slate-200 p-4">
+                  <article key={person.id} className="rounded-lg border border-stone-200 p-4">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-48">
                         <h3 className="font-semibold">{person.full_name ?? 'Tanpa nama'}</h3>
-                        <p className="mt-1 text-sm text-slate-500">{person.is_active ? 'Aktif' : 'Nonaktif'} · {person.bound_device_id ? 'Perangkat terdaftar' : 'Belum terdaftar'}</p>
+                        <p className="mt-1 text-sm text-stone-500">{person.is_active ? 'Aktif' : 'Nonaktif'} · {person.bound_device_id ? 'Perangkat terdaftar' : 'Belum terdaftar'}</p>
                       </div>
                       <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <label className={labelClass}>
@@ -721,13 +721,13 @@ export default function AdminDashboard({
                         </div>
                       </div>
                     </div>
-                    <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                    <div className="mt-3 flex items-center gap-2 text-xs text-stone-500">
                       <Laptop size={14} />
                       Perangkat: {person.bound_device_id ? 'Terdaftar' : 'Belum Terdaftar'}
                     </div>
                   </article>
                 ))}
-                {staff.length === 0 && <p className="rounded-lg border border-slate-200 p-6 text-center text-sm text-slate-500">Belum ada akun staf.</p>}
+                {staff.length === 0 && <p className="rounded-lg border border-stone-200 p-6 text-center text-sm text-stone-500">Belum ada akun staf.</p>}
               </div>
             </div>
           )}
@@ -736,7 +736,7 @@ export default function AdminDashboard({
             <div className="p-4 sm:p-6">
               <div className="mb-5">
                 <h2 className="text-lg font-bold">Pengaturan Lokasi GPS & Shift Klub</h2>
-                <p className="mt-1 text-sm text-slate-500">Perubahan lokasi dipakai untuk validasi radius absensi QR.</p>
+                <p className="mt-1 text-sm text-stone-500">Perubahan lokasi dipakai untuk validasi radius absensi QR.</p>
               </div>
               <form onSubmit={saveSettings} className="max-w-3xl space-y-5">
                 <label className={labelClass}>
@@ -771,26 +771,26 @@ export default function AdminDashboard({
                 </div>
               </form>
 
-              <div className="mt-8 border-t border-slate-200 pt-6">
+              <div className="mt-8 border-t border-stone-200 pt-6">
                 <h3 className="font-semibold">Daftar shift klub</h3>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {shifts.map((shift) => (
-                    <div key={shift.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm">
+                    <div key={shift.id} className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 px-4 py-3 text-sm">
                       <div className="min-w-0">
                         <p className="truncate font-medium">{shift.name}</p>
-                        <p className="mt-1 font-mono text-slate-600 tabular-nums">{shift.start_time.slice(0, 5)}–{shift.end_time.slice(0, 5)}</p>
+                        <p className="mt-1 font-mono text-stone-600 tabular-nums">{shift.start_time.slice(0, 5)}–{shift.end_time.slice(0, 5)}</p>
                       </div>
                       <div className="flex shrink-0 gap-2">
-                        <button type="button" onClick={() => openShiftForm(shift)} disabled={saving} aria-label={`Edit shift ${shift.name}`} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-60">
+                        <button type="button" onClick={() => openShiftForm(shift)} disabled={saving} aria-label={`Edit shift ${shift.name}`} className="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-600 hover:bg-[#FAF9F6] disabled:opacity-60">
                           <Pencil size={15} />
                         </button>
-                        <button type="button" onClick={() => void deleteShift(shift)} disabled={saving} aria-label={`Hapus shift ${shift.name}`} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-rose-700 hover:bg-rose-50 disabled:opacity-60">
+                        <button type="button" onClick={() => void deleteShift(shift)} disabled={saving} aria-label={`Hapus shift ${shift.name}`} className="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-rose-700 hover:bg-rose-50 disabled:opacity-60">
                           <Trash2 size={15} />
                         </button>
                       </div>
                     </div>
                   ))}
-                  {shifts.length === 0 && <p className="text-sm text-slate-500">Belum ada shift yang dikonfigurasi.</p>}
+                  {shifts.length === 0 && <p className="text-sm text-stone-500">Belum ada shift yang dikonfigurasi.</p>}
                 </div>
                 <button type="button" onClick={() => openShiftForm()} className={`${primaryButton} mt-4`}>
                   <Plus size={17} /> Tambah Shift
@@ -802,16 +802,16 @@ export default function AdminDashboard({
       </div>
 
       {editingAttendance && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" role="presentation" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#111315]/50 p-4" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget && !saving) setEditingAttendance(null)
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="manual-title" className="my-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+          <section role="dialog" aria-modal="true" aria-labelledby="manual-title" className="my-auto w-full max-w-lg rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-[#059669]">Absensi Manual · {selectedDate}</p>
+                <p className="text-sm font-semibold text-[#111315]">Absensi Manual · {selectedDate}</p>
                 <h2 id="manual-title" className="mt-1 text-lg font-bold"> {editingAttendance.full_name ?? 'Staf'}</h2>
               </div>
-              <button type="button" onClick={() => setEditingAttendance(null)} disabled={saving} aria-label="Tutup modal" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"><X size={18} /></button>
+              <button type="button" onClick={() => setEditingAttendance(null)} disabled={saving} aria-label="Tutup modal" className="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-600 hover:bg-[#FAF9F6]"><X size={18} /></button>
             </div>
             <form onSubmit={saveManualAttendance} className="mt-5 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -826,7 +826,7 @@ export default function AdminDashboard({
               </label>
               <label className={labelClass}>
                 Catatan alasan <span className="text-red-600">*</span>
-                <textarea required maxLength={1000} value={manualForm.notes} onChange={(event) => setManualForm({ ...manualForm, notes: event.target.value })} rows={3} placeholder="Contoh: HP mati, lupa check-out, izin" className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#059669] focus:ring-2 focus:ring-emerald-100" />
+                <textarea required maxLength={1000} value={manualForm.notes} onChange={(event) => setManualForm({ ...manualForm, notes: event.target.value })} rows={3} placeholder="Contoh: HP mati, lupa check-out, izin" className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#111315] focus:ring-2 focus:ring-stone-200" />
               </label>
               <div className="flex justify-end gap-2 pt-1">
                 <button type="button" onClick={() => setEditingAttendance(null)} disabled={saving} className={secondaryButton}>Batal</button>
@@ -837,16 +837,16 @@ export default function AdminDashboard({
         </div>
       )}
       {employeeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" role="presentation" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#111315]/50 p-4" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget && !saving) setEmployeeModalOpen(false)
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="employee-create-title" className="my-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+          <section role="dialog" aria-modal="true" aria-labelledby="employee-create-title" className="my-auto w-full max-w-lg rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="employee-create-title" className="text-lg font-bold">Tambah Karyawan</h2>
-                <p className="mt-1 text-sm text-slate-500">Buat akun dengan username untuk akses sistem.</p>
+                <p className="mt-1 text-sm text-stone-500">Buat akun dengan username untuk akses sistem.</p>
               </div>
-              <button type="button" onClick={() => setEmployeeModalOpen(false)} disabled={saving} aria-label="Tutup modal" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"><X size={18} /></button>
+              <button type="button" onClick={() => setEmployeeModalOpen(false)} disabled={saving} aria-label="Tutup modal" className="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-600 hover:bg-[#FAF9F6]"><X size={18} /></button>
             </div>
             {dialogError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{dialogError}</p>}
             <form onSubmit={createEmployee} className="mt-5 space-y-4">
@@ -878,16 +878,16 @@ export default function AdminDashboard({
         </div>
       )}
       {shiftModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" role="presentation" onMouseDown={(event) => {
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#111315]/50 p-4" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget && !saving) setShiftModalOpen(false)
         }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="shift-form-title" className="my-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+          <section role="dialog" aria-modal="true" aria-labelledby="shift-form-title" className="my-auto w-full max-w-md rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="shift-form-title" className="text-lg font-bold">{shiftForm.id ? 'Edit Shift' : 'Tambah Shift'}</h2>
-                <p className="mt-1 text-sm text-slate-500">Atur nama dan rentang waktu shift dalam waktu lokal klub.</p>
+                <p className="mt-1 text-sm text-stone-500">Atur nama dan rentang waktu shift dalam waktu lokal klub.</p>
               </div>
-              <button type="button" onClick={() => setShiftModalOpen(false)} disabled={saving} aria-label="Tutup modal" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"><X size={18} /></button>
+              <button type="button" onClick={() => setShiftModalOpen(false)} disabled={saving} aria-label="Tutup modal" className="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-600 hover:bg-[#FAF9F6]"><X size={18} /></button>
             </div>
             {dialogError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{dialogError}</p>}
             <form onSubmit={saveShift} className="mt-5 space-y-4">
@@ -910,12 +910,12 @@ export default function AdminDashboard({
 
 function StatCard({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3 text-slate-500">
+    <article className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3 text-stone-500">
         <span className="text-xs font-semibold sm:text-sm">{label}</span>
         {icon}
       </div>
-      <p className="mt-3 font-mono text-2xl font-bold text-[#0F172A] tabular-nums sm:text-3xl">{value}</p>
+      <p className="mt-3 font-mono text-2xl font-bold text-[#111315] tabular-nums sm:text-3xl">{value}</p>
     </article>
   )
 }
@@ -927,7 +927,7 @@ function TabButton({ active, onClick, icon, children }: { active: boolean; onCli
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${active ? 'bg-emerald-50 text-[#047857]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+      className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${active ? 'bg-[#111315] text-white' : 'text-stone-600 hover:bg-[#FAF9F6] hover:text-[#111315]'}`}
     >
       {icon}{children}
     </button>

@@ -75,15 +75,15 @@ export default function KioskPage() {
   const progress = Math.max(0, Math.min(100, (qr.remainingSeconds / qr.intervalSeconds) * 100))
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#0F172A] text-white">
+    <main className="relative min-h-screen overflow-hidden bg-[#111315] text-white">
       <header className="relative z-10 flex items-center justify-between px-6 py-5 md:px-10">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-emerald-400">Absensi Digital</p>
-          <h1 className="mt-1 text-xl font-bold md:text-2xl">{clubName}</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-200">{clubName}</p>
+          <h1 className="mt-1 text-sm font-medium text-stone-300">Absensi Digital</h1>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs md:text-sm">
-            {online ? <Radio size={16} className="text-emerald-400" /> : <RefreshCw size={16} className="animate-spin text-amber-400" />}
+            {online ? <Radio size={16} className="text-stone-200" /> : <RefreshCw size={16} className="animate-spin text-amber-400" />}
             <span>{online ? 'Online · Sinkronisasi Server' : 'Mencoba sinkronisasi...'}</span>
           </div>
           <button onClick={logout} className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/5 hover:bg-white/10" aria-label="Logout"><LogOut size={17} /></button>
@@ -94,24 +94,24 @@ export default function KioskPage() {
         <div className="w-full text-center">
           <div className="mb-5">
             <time className="font-mono text-4xl font-bold tracking-wider text-white tabular-nums md:text-6xl">{witaTime}</time>
-            <p className="mt-2 text-sm text-slate-300 md:text-base">{witaDate} · WITA</p>
+            <p className="mt-2 text-sm text-stone-300 md:text-base">{witaDate} · WITA</p>
           </div>
 
-          <div className="mx-auto rounded-xl border border-white/10 bg-white p-5 md:w-[420px] md:p-7">
+          <div className="mx-auto rounded-2xl bg-white p-6 md:w-[420px]">
             <QRCodeSVG value={qr.token} size={330} level="H" marginSize={1} className="mx-auto h-auto max-h-[42vh] w-full max-w-[330px]" />
-            <p className="mt-3 break-all font-mono text-2xl font-black tracking-[0.12em] text-[#0F172A] tabular-nums select-all">{qr.token}</p>
-            <p className="mt-1 text-xs tabular-nums text-slate-500">Kode diperbarui dalam {qr.remainingSeconds} detik</p>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
-              <div className="h-full rounded-full bg-[#059669] transition-all duration-1000" style={{ width: `${progress}%` }} />
+            <p className="mt-3 break-all font-mono text-2xl font-black tracking-[0.12em] text-[#111315] tabular-nums select-all">{qr.token}</p>
+            <p className="mt-1 text-xs tabular-nums text-stone-500">Kode diperbarui dalam {qr.remainingSeconds} detik</p>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#E7E5DF]">
+              <div className="h-full rounded-full bg-[#1B4332] transition-all duration-1000" style={{ width: `${progress}%` }} />
             </div>
           </div>
         </div>
       </section>
 
       {origin && (
-        <aside className="absolute bottom-5 right-5 z-20 flex items-center gap-3 rounded-xl border border-white/10 bg-[#172033] p-3">
-          <QRCodeSVG value={origin} size={68} level="M" bgColor="#ffffff" fgColor="#0f172a" />
-          <p className="max-w-44 text-xs leading-relaxed text-slate-200">Tambah web ke Home Screen</p>
+        <aside className="absolute bottom-5 right-5 z-20 flex items-center gap-3 rounded-xl border border-white/10 bg-[#1B1E20] p-3">
+          <QRCodeSVG value={origin} size={68} level="M" bgColor="#ffffff" fgColor="#111315" />
+          <p className="max-w-44 text-xs leading-relaxed text-stone-200">Tambah web ke Home Screen</p>
         </aside>
       )}
     </main>
