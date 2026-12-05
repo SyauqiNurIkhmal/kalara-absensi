@@ -8,6 +8,7 @@ type ScanPayload = {
   latitude: number
   longitude: number
   deviceId: string
+  selectedShiftId?: string
 }
 
 function jsonResponse(body: object, status = 200) {
@@ -44,7 +45,9 @@ function isScanPayload(value: unknown): value is ScanPayload {
     typeof payload.longitude === 'number' &&
     Number.isFinite(payload.longitude) &&
     payload.longitude >= -180 &&
-    payload.longitude <= 180
+    payload.longitude <= 180 &&
+    (payload.selectedShiftId === undefined ||
+      (typeof payload.selectedShiftId === 'string' && payload.selectedShiftId.length > 0))
   )
 }
 
@@ -81,22 +84,6 @@ export async function POST(request: Request) {
   if (!profile || profile.is_active !== true || profile.role !== 'staff') {
     return jsonResponse({ error: 'Akun ini tidak memiliki akses absensi karyawan.' }, 403)
   }
-  if (!profile.default_shift_id) {
-    return jsonResponse({ error: 'Shift Anda belum diatur. Hubungi admin.' }, 400)
-  }
-
-  const { data: shift, error: shiftError } = await supabase
-    .from('shifts')
-    .select('id, name, start_time')
-    .eq('id', profile.default_shift_id)
-    .maybeSingle()
-
-  if (shiftError) {
-    console.error('Gagal mengambil shift absensi:', shiftError)
-    return jsonResponse({ error: 'Data shift tidak dapat dimuat.' }, 500)
-  }
-  if (!shift) return jsonResponse({ error: 'Shift Anda tidak ditemukan. Hubungi admin.' }, 400)
-
   if (profile.bound_device_id === null) {
     const { data: boundProfile, error: bindError } = await supabase
       .from('profiles')
@@ -190,6 +177,27 @@ export async function POST(request: Request) {
   }
 
   if (!attendance) {
+    const shiftId = body.selectedShiftId ?? profile.default_shift_id
+    if (!shiftId) return jsonResponse({ error: 'Shift Anda belum diatur. Hubungi admin.' }, 400)
+
+    const { data: shift, error: shiftError } = await supabase
+      .from('shifts')
+      .select('id, name, start_time')
+      .eq('id', shiftId)
+      .maybeSingle()
+
+    if (shiftError) {
+      console.error('Gagal mengambil shift absensi:', shiftError)
+      return jsonResponse({ error: 'Data shift tidak dapat dimuat.' }, 500)
+    }
+    if (!shift) {
+      return jsonResponse({
+        error: body.selectedShiftId
+          ? 'Shift yang dipilih tidak ditemukan. Pilih shift lain dan coba lagi.'
+          : 'Shift Anda tidak ditemukan. Hubungi admin.',
+      }, 400)
+    }
+
     const startTime = String(shift.start_time).slice(0, 8)
     const shiftStart = new Date(`${attendanceDate}T${startTime}+08:00`)
     if (Number.isNaN(shiftStart.getTime())) {

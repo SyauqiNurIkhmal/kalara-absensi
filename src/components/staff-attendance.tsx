@@ -23,6 +23,7 @@ type AttendanceStatus = 'on_time' | 'late' | 'excused' | 'absent'
 
 type AttendanceRecord = {
   id: string
+  shift_id?: string | null
   attendance_date: string
   check_in_at: string | null
   check_out_at: string | null
@@ -35,6 +36,7 @@ type StaffProfile = {
   fullName: string
   division: string | null
   boundDeviceId: string | null
+  defaultShiftId: string | null
 }
 
 type Shift = {
@@ -42,7 +44,7 @@ type Shift = {
   name: string
   start_time: string
   end_time: string
-} | null
+}
 
 type Coordinates = { latitude: number; longitude: number }
 type LocationResult = { coordinates: Coordinates } | { error: string }
@@ -95,17 +97,23 @@ function getLocationError(error: GeolocationPositionError) {
 export default function StaffAttendance({
   today,
   profile,
-  shift,
+  shifts,
   todayAttendance,
   history,
 }: {
   today: string
   profile: StaffProfile
-  shift: Shift
+  shifts: Shift[]
   todayAttendance: AttendanceRecord | null
   history: AttendanceRecord[]
 }) {
   const router = useRouter()
+  const [selectedShiftId, setSelectedShiftId] = useState(() => {
+    const preferredShiftId = todayAttendance?.shift_id ?? profile.defaultShiftId
+    return preferredShiftId && shifts.some((shift) => shift.id === preferredShiftId)
+      ? preferredShiftId
+      : ''
+  })
   const [deviceId, setDeviceId] = useState<string | null>(null)
   const [scanOpen, setScanOpen] = useState(false)
   const [manualToken, setManualToken] = useState('')
@@ -203,6 +211,7 @@ export default function StaffAttendance({
           latitude: location.coordinates.latitude,
           longitude: location.coordinates.longitude,
           deviceId,
+          ...(selectedShiftId ? { selectedShiftId } : {}),
         }),
       })
       const result = await response.json() as { message?: string; error?: string }
@@ -218,7 +227,7 @@ export default function StaffAttendance({
     } finally {
       setSubmitting(false)
     }
-  }, [deviceId, router])
+  }, [deviceId, router, selectedShiftId])
 
   const handleDecoded = useCallback((token: string) => {
     void handleToken(token, locationPromiseRef.current)
@@ -330,6 +339,7 @@ export default function StaffAttendance({
 
   const isComplete = Boolean(todayAttendance?.check_in_at && todayAttendance.check_out_at)
   const checkedIn = Boolean(todayAttendance?.check_in_at)
+  const selectedShift = shifts.find((item) => item.id === selectedShiftId) ?? null
   const deviceStatus = profile.boundDeviceId
     ? deviceId === profile.boundDeviceId
       ? 'Terdaftar di perangkat ini'
@@ -345,8 +355,8 @@ export default function StaffAttendance({
             <h1 className="mt-1 truncate text-xl font-bold">Halo, {profile.fullName}</h1>
             <p className="mt-1 text-sm text-slate-600">{profile.division || 'Karyawan'}</p>
             <p className="mt-2 text-sm text-slate-600">
-              {shift
-                ? `${shift.name} · ${formatShiftTime(shift.start_time)}–${formatShiftTime(shift.end_time)}`
+              {selectedShift
+                ? `${selectedShift.name} · ${formatShiftTime(selectedShift.start_time)}–${formatShiftTime(selectedShift.end_time)}`
                 : 'Shift belum diatur'}
             </p>
           </div>
@@ -416,6 +426,36 @@ export default function StaffAttendance({
             )}
           </div>
         </section>
+
+        {shifts.length > 0 && (
+          <fieldset className="mt-4">
+            <legend className="mb-2 text-sm font-semibold text-slate-700">Pilih shift hari ini</legend>
+            <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-white">
+              {shifts.map((item) => {
+                const isSelected = selectedShiftId === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedShiftId(item.id)}
+                    disabled={checkedIn || submitting}
+                    aria-pressed={isSelected}
+                    className={`min-h-12 flex-1 border-r border-slate-200 px-2 py-2 text-sm font-semibold last:border-r-0 disabled:cursor-not-allowed ${
+                      isSelected
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="block truncate">{item.name}</span>
+                    <span className={`mt-0.5 block font-mono text-xs tabular-nums ${isSelected ? 'text-slate-200' : 'text-slate-500'}`}>
+                      {formatShiftTime(item.start_time)}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+        )}
 
         <button
           type="button"

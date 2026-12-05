@@ -33,21 +33,14 @@ export default async function StaffPage() {
   if (profileError) throw new Error(`Profil karyawan gagal dimuat: ${profileError.message}`)
   if (!profile || profile.role !== 'staff' || profile.is_active !== true) redirect('/login')
 
-  const shiftQuery = profile.default_shift_id
-    ? supabase
-        .from('shifts')
-        .select('id, name, start_time, end_time')
-        .eq('id', profile.default_shift_id)
-        .maybeSingle()
-    : Promise.resolve({ data: null, error: null })
   const today = getWitaDate(new Date())
   const monthStart = `${today.slice(0, 7)}-01`
 
-  const [shiftResult, todayResult, historyResult] = await Promise.all([
-    shiftQuery,
+  const [shiftsResult, todayResult, historyResult] = await Promise.all([
+    supabase.from('shifts').select('id, name, start_time, end_time').order('start_time'),
     supabase
       .from('attendances')
-      .select('id, attendance_date, check_in_at, check_out_at, status, late_minutes, check_in_distance_m')
+      .select('id, shift_id, attendance_date, check_in_at, check_out_at, status, late_minutes, check_in_distance_m')
       .eq('user_id', user.id)
       .eq('attendance_date', today)
       .maybeSingle(),
@@ -60,7 +53,7 @@ export default async function StaffPage() {
       .order('attendance_date', { ascending: false }),
   ])
 
-  if (shiftResult.error) throw new Error(`Shift karyawan gagal dimuat: ${shiftResult.error.message}`)
+  if (shiftsResult.error) throw new Error(`Shift karyawan gagal dimuat: ${shiftsResult.error.message}`)
   if (todayResult.error) throw new Error(`Absensi hari ini gagal dimuat: ${todayResult.error.message}`)
   if (historyResult.error) throw new Error(`Riwayat absensi gagal dimuat: ${historyResult.error.message}`)
 
@@ -71,8 +64,9 @@ export default async function StaffPage() {
         fullName: profile.full_name ?? 'Karyawan',
         division: profile.division,
         boundDeviceId: profile.bound_device_id,
+        defaultShiftId: profile.default_shift_id,
       }}
-      shift={shiftResult.data}
+      shifts={shiftsResult.data ?? []}
       todayAttendance={todayResult.data}
       history={historyResult.data ?? []}
     />

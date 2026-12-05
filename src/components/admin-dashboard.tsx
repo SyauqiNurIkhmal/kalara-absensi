@@ -628,11 +628,23 @@ export default function AdminDashboard({
                     ) : filteredStaff.map((person) => {
                       const record = attendanceByUser.get(person.id)
                       const shift = shifts.find((item) => item.id === (record?.shift_id ?? person.default_shift_id))
+                      const shiftChanged = record?.shift_id !== null &&
+                        record?.shift_id !== undefined &&
+                        record.shift_id !== person.default_shift_id
                       return (
                         <tr key={person.id} className="align-top">
                           <td className="px-4 py-3 font-semibold">{person.full_name ?? 'Tanpa nama'}</td>
                           <td className="px-4 py-3 text-slate-600">{person.division || '—'}</td>
-                          <td className="px-4 py-3 text-slate-600">{shift?.name ?? 'Belum diatur'}</td>
+                          <td className="px-4 py-3 text-slate-600">
+                            <span className="flex flex-wrap items-center gap-1.5">
+                              <span>{shift?.name ?? 'Belum diatur'}</span>
+                              {shiftChanged && (
+                                <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                  Ganti Shift
+                                </span>
+                              )}
+                            </span>
+                          </td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono tabular-nums">{displayTime(record?.check_in_at ?? null)}</td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono tabular-nums">{displayTime(record?.check_out_at ?? null)}</td>
                           <td className="whitespace-nowrap px-4 py-3 font-mono tabular-nums">{record?.check_in_distance_m === null || record?.check_in_distance_m === undefined ? '—' : `${record.check_in_distance_m} m`}</td>
