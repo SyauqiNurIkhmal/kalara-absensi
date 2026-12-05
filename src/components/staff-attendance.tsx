@@ -9,6 +9,7 @@ import {
   Camera,
   Check,
   Clock3,
+  LockKeyhole,
   MapPin,
   ScanLine,
   ShieldCheck,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react'
 import LogoutButton from '@/src/components/logout-button'
 import { getOrCreateDeviceId } from '@/src/lib/device-fingerprint'
+import { createClient } from '@/src/lib/supabase/client'
 
 type AttendanceStatus = 'on_time' | 'late' | 'excused' | 'absent'
 
@@ -112,6 +114,11 @@ export default function StaffAttendance({
   const [scannerError, setScannerError] = useState<string | null>(null)
   const [scanResult, setScanResult] = useState<{ success: boolean; message: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [passwordSaving, setPasswordSaving] = useState(false)
+  const [passwordMessage, setPasswordMessage] = useState('')
+  const [passwordMessageError, setPasswordMessageError] = useState(false)
   const locationPromiseRef = useRef<Promise<LocationResult> | null>(null)
   const scannerRef = useRef<Html5Qrcode | null>(null)
   const hasScannedRef = useRef(false)
@@ -298,6 +305,29 @@ export default function StaffAttendance({
     setScanOpen(false)
   }
 
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setPasswordSaving(true)
+    setPasswordMessage('')
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.auth.updateUser({ password: newPassword })
+      if (error) {
+        setPasswordMessage(`Password gagal diubah: ${error.message}`)
+        setPasswordMessageError(true)
+      } else {
+        setPasswordMessage('Password berhasil diubah.')
+        setPasswordMessageError(false)
+        setNewPassword('')
+      }
+    } catch (error) {
+      setPasswordMessage(error instanceof Error ? `Password gagal diubah: ${error.message}` : 'Password gagal diubah. Silakan coba lagi.')
+      setPasswordMessageError(true)
+    } finally {
+      setPasswordSaving(false)
+    }
+  }
+
   const isComplete = Boolean(todayAttendance?.check_in_at && todayAttendance.check_out_at)
   const checkedIn = Boolean(todayAttendance?.check_in_at)
   const deviceStatus = profile.boundDeviceId
@@ -320,7 +350,15 @@ export default function StaffAttendance({
                 : 'Shift belum diatur'}
             </p>
           </div>
-          <LogoutButton compact />
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => {
+              setPasswordMessage('')
+              setPasswordModalOpen(true)
+            }} className="min-h-10 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              Ganti Password
+            </button>
+            <LogoutButton compact />
+          </div>
         </header>
 
         <div className="mb-5 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
@@ -332,6 +370,12 @@ export default function StaffAttendance({
             )}
           </span>
         </div>
+
+        <aside className="mb-5 rounded-xl border border-slate-200 bg-white p-4">
+          <h2 className="text-sm font-bold text-[#0F172A]">Pasang di Layar Utama HP</h2>
+          <p className="mt-2 text-sm text-slate-600"><span className="font-semibold text-slate-800">Chrome Android:</span> Titik Tiga → Tambahkan ke Layar Utama.</p>
+          <p className="mt-1 text-sm text-slate-600"><span className="font-semibold text-slate-800">Safari iOS:</span> Share → Add to Home Screen.</p>
+        </aside>
 
         <section className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
@@ -542,6 +586,41 @@ export default function StaffAttendance({
                 Tutup
               </button>
             )}
+          </section>
+        </div>
+      )}
+      {passwordModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !passwordSaving) setPasswordModalOpen(false)
+        }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="password-title" className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 id="password-title" className="text-lg font-bold">Ganti Password</h2>
+                <p className="mt-1 text-sm text-slate-500">Masukkan password baru minimal 6 karakter.</p>
+              </div>
+              <button type="button" onClick={() => setPasswordModalOpen(false)} disabled={passwordSaving} aria-label="Tutup modal" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"><X size={18} /></button>
+            </div>
+            <form onSubmit={changePassword} className="mt-5 space-y-4">
+              <label className="block text-sm font-medium text-slate-700">
+                Password baru
+                <span className="mt-1 flex items-center rounded-lg border border-slate-300 px-3 focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-emerald-100">
+                  <LockKeyhole size={17} className="shrink-0 text-slate-400" />
+                  <input required minLength={6} autoComplete="new-password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="h-11 w-full bg-transparent px-3 text-sm outline-none" />
+                </span>
+              </label>
+              {passwordMessage && (
+                <p role={passwordMessageError ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-sm ${passwordMessageError ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
+                  {passwordMessage}
+                </p>
+              )}
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setPasswordModalOpen(false)} disabled={passwordSaving} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tutup</button>
+                <button type="submit" disabled={passwordSaving} className="min-h-11 rounded-lg bg-[#059669] px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+                  {passwordSaving ? 'Menyimpan...' : 'Simpan Password'}
+                </button>
+              </div>
+            </form>
           </section>
         </div>
       )}

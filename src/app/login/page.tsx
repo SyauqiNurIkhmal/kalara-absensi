@@ -1,18 +1,28 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/src/lib/supabase/client'
-import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
+import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react'
 
 export default function LoginPage() {
   const router = useRouter()
-  const supabase = createClient()
-  const [email, setEmail] = useState('')
+  const supabase = useMemo(() => createClient(), [])
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  const redirectByRole = useCallback((role: string) => {
+    const destination = role === 'manager' || role === 'admin'
+      ? '/admin/dashboard'
+      : role === 'kiosk'
+        ? '/kiosk'
+        : '/staff'
+    router.replace(destination)
+    router.refresh()
+  }, [router])
 
   useEffect(() => {
     let active = true
@@ -22,28 +32,20 @@ export default function LoginPage() {
       if (profile?.is_active) redirectByRole(profile.role)
     })
     return () => { active = false }
-  }, [])
-
-  function redirectByRole(role: string) {
-    const destination = role === 'manager' || role === 'admin'
-      ? '/admin/dashboard'
-      : role === 'kiosk'
-        ? '/kiosk'
-        : '/staff'
-    router.replace(destination)
-    router.refresh()
-  }
+  }, [redirectByRole, supabase])
 
   async function submitLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setLoading(true)
     setError('')
 
+    const normalizedUsername = username.toLowerCase().replace(/\s/g, '')
+    const email = normalizedUsername.includes('@')
+      ? normalizedUsername
+      : `${normalizedUsername}@kalara.local`
     const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
     if (signInError || !data.user) {
-      setError(signInError?.message.includes('Invalid login credentials')
-        ? 'Email atau password yang Anda masukkan salah.'
-        : 'Tidak dapat masuk. Periksa email dan password Anda.')
+      setError('Username atau password salah.')
       setLoading(false)
       return
     }
@@ -85,10 +87,10 @@ export default function LoginPage() {
         <form onSubmit={submitLogin} className="space-y-5">
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           <label className="block text-sm font-semibold text-[#0F172A]">
-            Email
+            Username
             <div className="mt-2 flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-emerald-100">
-              <Mail size={18} className="text-slate-400" />
-              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="nama@email.com" />
+              <UserRound size={18} className="text-slate-400" />
+              <input type="text" required autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="andi atau kiosk" />
             </div>
           </label>
           <label className="block text-sm font-semibold text-[#0F172A]">
