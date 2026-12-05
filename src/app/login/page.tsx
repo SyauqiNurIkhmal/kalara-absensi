@@ -90,7 +90,7 @@ export default function LoginPage() {
             Username
             <div className="mt-2 flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#059669] focus-within:ring-2 focus-within:ring-emerald-100">
               <UserRound size={18} className="text-slate-400" />
-              <input type="text" required autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="andi atau kiosk" />
+              <input type="text" required autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="Masukkan username" />
             </div>
           </label>
           <label className="block text-sm font-semibold text-[#0F172A]">
