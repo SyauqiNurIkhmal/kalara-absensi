@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options)
+            response.cookies.set(name, value, { ...options, path: '/', sameSite: 'lax' })
           })
         },
       },

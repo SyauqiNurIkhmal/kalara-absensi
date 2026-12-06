@@ -5,6 +5,14 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/src/lib/supabase/client'
 import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react'
 
+function getRoleDestination(role: string) {
+  return role === 'manager' || role === 'admin'
+    ? '/admin/dashboard'
+    : role === 'kiosk'
+      ? '/kiosk'
+      : '/staff'
+}
+
 export default function LoginPage() {
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -15,12 +23,7 @@ export default function LoginPage() {
   const [error, setError] = useState('')
 
   const redirectByRole = useCallback((role: string) => {
-    const destination = role === 'manager' || role === 'admin'
-      ? '/admin/dashboard'
-      : role === 'kiosk'
-        ? '/kiosk'
-        : '/staff'
-    router.replace(destination)
+    router.replace(getRoleDestination(role))
     router.refresh()
   }, [router])
 
@@ -45,7 +48,7 @@ export default function LoginPage() {
       : `${normalizedUsername}@kalara.local`
     const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
     if (signInError || !data.user) {
-      setError('Username atau password salah.')
+      setError(signInError ? `Gagal masuk: ${signInError.message}` : 'Gagal masuk. Silakan coba lagi.')
       setLoading(false)
       return
     }
@@ -56,7 +59,14 @@ export default function LoginPage() {
       .eq('id', data.user.id)
       .maybeSingle()
 
-    if (profileError || !profile) {
+    if (profileError) {
+      setError('Gagal memuat profil pengguna. Silakan coba lagi.')
+      await supabase.auth.signOut()
+      setLoading(false)
+      return
+    }
+
+    if (!profile) {
       setError('Profil pengguna tidak ditemukan. Silakan hubungi admin.')
       await supabase.auth.signOut()
       setLoading(false)
@@ -70,7 +80,8 @@ export default function LoginPage() {
       return
     }
 
-    redirectByRole(profile.role)
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    window.location.assign(getRoleDestination(profile.role))
   }
 
   return (
@@ -90,7 +101,7 @@ export default function LoginPage() {
             Username
             <div className="mt-2 flex items-center rounded-xl border border-stone-200 bg-white px-3 focus-within:border-[#111315] focus-within:ring-2 focus-within:ring-stone-200">
               <UserRound size={18} className="text-stone-400" />
-              <input type="text" required autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="Masukkan username" />
+              <input type="text" required autoComplete="username" autoCapitalize="none" autoCorrect="off" value={username} onChange={(e) => setUsername(e.target.value)} className="h-12 w-full bg-transparent px-3 outline-none" placeholder="Masukkan username" />
             </div>
           </label>
           <label className="block text-sm font-semibold text-[#111315]">
